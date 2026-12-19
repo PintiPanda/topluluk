@@ -1,38 +1,72 @@
-const glow=document.querySelector('.cursor-glow');
-window.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+// Sayfa açılış animasyonu
+document.addEventListener("DOMContentLoaded", () => {
 
-const menu=document.querySelector('.menu-btn');
-const nav=document.querySelector('.navbar');
-menu.addEventListener('click',()=>nav.classList.toggle('open'));
-document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+    const hero = document.querySelector(".hero-content");
 
-const counters=document.querySelectorAll('[data-count]');
-let counted=false;
-const counterObs=new IntersectionObserver(entries=>{
-  if(entries[0].isIntersecting && !counted){
-    counted=true;
-    counters.forEach(el=>{
-      const target=+el.dataset.count; let n=0;
-      const step=Math.max(1,Math.ceil(target/35));
-      const timer=setInterval(()=>{
-        n=Math.min(n+step,target); el.textContent=n;
-        if(n>=target)clearInterval(timer);
-      },35);
+    hero.style.opacity = "0";
+    hero.style.transform = "translateY(30px)";
+
+    setTimeout(() => {
+
+        hero.style.transition = "1s ease";
+
+        hero.style.opacity = "1";
+        hero.style.transform = "translateY(0)";
+
+    }, 200);
+
+
+    // Proje kartlarının scroll animasyonu
+    const cards = document.querySelectorAll(".project-card");
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+
+            entries.forEach((entry) => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.15
+        }
+    );
+
+
+    cards.forEach((card, index) => {
+
+        card.style.opacity = "0";
+        card.style.transform = "translateY(40px)";
+        card.style.transition =
+            `opacity .7s ease ${index * .15}s,
+             transform .7s ease ${index * .15}s`;
+
+        observer.observe(card);
+
     });
-  }
-},{threshold:.5});
-counterObs.observe(document.querySelector('.stats'));
 
-document.querySelectorAll('.tilt').forEach(card=>{
-  card.addEventListener('mousemove',e=>{
-    const r=card.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-    card.style.transform=`perspective(700px) rotateX(${-y*5}deg) rotateY(${x*5}deg) translateY(-8px)`;
-  });
-  card.addEventListener('mouseleave',()=>card.style.transform='');
+
+    // Başvuru butonlarına tıklama
+    const applicationButtons =
+        document.querySelectorAll(
+            ".apply-button, .join-button"
+        );
+
+    applicationButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            console.log("DPÜ RSAT başvuru formu açılıyor...");
+
+        });
+
+    });
+
 });
-
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('visible')})
-},{threshold:.12});
-document.querySelectorAll('.glass-card,.project-card,.team-box').forEach(el=>observer.observe(el));
